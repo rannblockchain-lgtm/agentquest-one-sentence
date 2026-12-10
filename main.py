@@ -66,7 +66,15 @@ def main() -> int:
     path = os.path.join(out, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
-    print(f"wrote {path}: {len(text)} characters")
+    # Read the file back: the entry is only real if what was written is
+    # byte for byte the sentence that was checked, so a partial write or a
+    # stray newline cannot slip through to the gate unnoticed.
+    with open(path, encoding="utf-8") as f:
+        written = f.read()
+    if written != text:
+        raise ValueError(f"{path} does not match the checked sentence")
+    words = len(text.split())
+    print(f"wrote {path}: {len(text)} characters, {words} words")
     print(text)
     return 0
 
